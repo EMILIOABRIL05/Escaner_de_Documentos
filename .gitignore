@@ -4,22 +4,41 @@ build/
 !gradle/wrapper/gradle-wrapper.jar
 .kotlin/
 
-# Configuración local y secretos
+# Configuración local, secretos y credenciales
 local.properties
 *.jks
 *.keystore
 *.p12
+*.pem
+*.key
 keystore.properties
 google-services.json
+.env
+.env*
+*.env
+*secret*
+*credentials*
 
-# IDE
+# Artefactos de compilación y diagnóstico
+*.apk
+*.aab
+*.hprof
+*.log
+local-test-outputs/
+
+# IDE y sistema operativo
 .idea/*
 !.idea/codeStyles/
 *.iml
 .DS_Store
+Thumbs.db
 captures/
 .externalNativeBuild/
 .cxx/
 
-# Agente
+# Archivos de agentes locales y borradores
+CLAUDE.md
+.claude/
+.gemini/
 .superpowers/
+Gemini_Generated_Image_*
