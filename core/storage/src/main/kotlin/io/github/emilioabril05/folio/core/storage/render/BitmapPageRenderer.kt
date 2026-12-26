@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.media.ExifInterface
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.emilioabril05.folio.core.domain.EncodedImage
 import io.github.emilioabril05.folio.core.domain.PageRenderer
@@ -24,15 +25,20 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import javax.inject.Inject
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 // Calidad JPEG de las vistas previas: nítida en pantalla y liviana en memoria.
 private const val PREVIEW_JPEG_QUALITY = 85
 private const val CORNER_COUNT = 4
 private const val COORDINATES_PER_POINT = 2
+private const val DEGREES_90 = 90f
+private const val DEGREES_180 = 180f
+private const val DEGREES_270 = 270f
 
 // Posición de cada esquina en CropQuad.corners.
 private const val TOP_LEFT = 0
@@ -52,8 +58,8 @@ private data class RenderSpec(
 
 /**
  * Dibuja páginas con `Matrix.setPolyToPoly` de Android, sin OpenCV: lleva las 4 esquinas del recorte a un
- * rectángulo y así corrige la perspectiva. Decodifica la foto reducida para no cargar más píxeles de los
- * necesarios (RNF-04) y libera cada bitmap antes de devolver el resultado.
+ * rectángulo y así corrige la perspectiva. Respeta la orientación EXIF de las fotos importadas, evita el
+ * reescalado hacia arriba (upscaling borroso), decodifica reducido (RNF-04) y libera cada bitmap.
  */
 class BitmapPageRenderer
     @Inject
@@ -107,12 +113,13 @@ class BitmapPageRenderer
         ): Result<EncodedImage> =
             withContext(ioDispatcher) {
                 val file = originalFile(context, documentId, pageId)
-                val source = file.decodeForSide(spec.maxSidePx)
-                if (source == null) {
+                val decoded = file.decodeForSide(spec.maxSidePx)
+                if (decoded == null) {
                     Result.failure(StorageFailure(StorageError.SourceUnreadable))
                 } else {
-                    val straight = source.straighten(spec.crop, spec.maxSidePx)
-                    source.recycle()
+                    val oriented = applyExifOrientation(decoded, file.readExifOrientation())
+                    val straight = oriented.straighten(spec.crop, spec.maxSidePx)
+                    oriented.recycle()
                     val filtered = straight.rotate(spec.rotation).applyFilter(spec.filter)
                     Result.success(filtered.encode(spec.jpegQuality).also { filtered.recycle() })
                 }
@@ -139,6 +146,7 @@ class BitmapPageRenderer
             return BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sampleSize })
         }
 
+        // Evita reescalado hacia arriba (upscaling) para conservar nitidez nativa en fotos pequeñas.
         private fun Bitmap.straighten(
             crop: CropQuad,
             maxSidePx: Int,
@@ -146,7 +154,7 @@ class BitmapPageRenderer
             val corners = crop.corners.flatMap { listOf(it.x * width, it.y * height) }.toFloatArray()
             val sheetWidth = max(distance(corners, TOP_LEFT, TOP_RIGHT), distance(corners, BOTTOM_LEFT, BOTTOM_RIGHT))
             val sheetHeight = max(distance(corners, TOP_LEFT, BOTTOM_LEFT), distance(corners, TOP_RIGHT, BOTTOM_RIGHT))
-            val scale = maxSidePx / max(sheetWidth, sheetHeight)
+            val scale = min(1f, maxSidePx / max(sheetWidth, sheetHeight))
             val outWidth = (sheetWidth * scale).roundToInt().coerceAtLeast(MIN_SIDE_PX)
             val outHeight = (sheetHeight * scale).roundToInt().coerceAtLeast(MIN_SIDE_PX)
 
@@ -186,3 +194,47 @@ class BitmapPageRenderer
             return EncodedImage(bytes, width, height)
         }
     }
+
+// Lee la etiqueta de orientación EXIF de la foto original; si falla, asume orientación normal.
+private fun File.readExifOrientation(): Int =
+    try {
+        ExifInterface(path).getAttributeInt(
+            ExifInterface.TAG_ORIENTATION,
+            ExifInterface.ORIENTATION_NORMAL,
+        )
+    } catch (_: IOException) {
+        ExifInterface.ORIENTATION_NORMAL
+    }
+
+// Corrige orientación EXIF (rotación y/o espejo) antes del recorte normalizado. Libera el bitmap recibido.
+private fun applyExifOrientation(
+    bitmap: Bitmap,
+    orientation: Int,
+): Bitmap {
+    val transform = exifTransforms[orientation] ?: return bitmap
+    val matrix =
+        Matrix().apply {
+            if (transform.degrees != 0f) postRotate(transform.degrees)
+            postScale(transform.scaleX, transform.scaleY)
+        }
+    val oriented = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+    if (oriented !== bitmap) bitmap.recycle()
+    return oriented
+}
+
+private data class ExifTransform(
+    val degrees: Float = 0f,
+    val scaleX: Float = 1f,
+    val scaleY: Float = 1f,
+)
+
+private val exifTransforms =
+    mapOf(
+        ExifInterface.ORIENTATION_FLIP_HORIZONTAL to ExifTransform(scaleX = -1f),
+        ExifInterface.ORIENTATION_ROTATE_180 to ExifTransform(degrees = DEGREES_180),
+        ExifInterface.ORIENTATION_FLIP_VERTICAL to ExifTransform(scaleY = -1f),
+        ExifInterface.ORIENTATION_TRANSPOSE to ExifTransform(degrees = DEGREES_90, scaleX = -1f),
+        ExifInterface.ORIENTATION_ROTATE_90 to ExifTransform(degrees = DEGREES_90),
+        ExifInterface.ORIENTATION_TRANSVERSE to ExifTransform(degrees = DEGREES_270, scaleX = -1f),
+        ExifInterface.ORIENTATION_ROTATE_270 to ExifTransform(degrees = DEGREES_270),
+    )

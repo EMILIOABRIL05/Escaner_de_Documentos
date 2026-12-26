@@ -8,12 +8,12 @@ enum class ExportProfile(
     val maxSidePx: Int,
     val jpegQuality: Int,
 ) {
-    /** Para WhatsApp y correo: 150 ppp, JPEG 60 y grises si la hoja es solo texto. */
-    Light(dpi = 150, maxSidePx = 1754, jpegQuality = 60),
+    /** Para WhatsApp y correo: 150 ppp, JPEG 70 (fondo blanco limpio bajo 150 KB por página). */
+    Light(dpi = 150, maxSidePx = 1754, jpegQuality = 70),
 
-    /** Por defecto: 200 ppp y JPEG 75. */
-    Balanced(dpi = 200, maxSidePx = 2339, jpegQuality = 75),
+    /** Por defecto: 200 ppp y JPEG 82 para texto nítido con peso moderado. */
+    Balanced(dpi = 200, maxSidePx = 2339, jpegQuality = 82),
 
-    /** Para archivar o imprimir: 300 ppp y JPEG 90. */
-    High(dpi = 300, maxSidePx = 3508, jpegQuality = 90),
+    /** Para archivar o imprimir: 300 ppp y JPEG 92. */
+    High(dpi = 300, maxSidePx = 3508, jpegQuality = 92),
 }

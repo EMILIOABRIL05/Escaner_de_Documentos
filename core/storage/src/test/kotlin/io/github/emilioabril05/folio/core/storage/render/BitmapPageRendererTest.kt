@@ -262,6 +262,35 @@ class BitmapPageRendererTest {
         }
 
     @Test
+    fun `no reescala hacia arriba cuando la foto original es menor que el máximo pedido`() =
+        runTest {
+            saveOriginal(width = 300, height = 200)
+
+            val image = renderer.corrected(documentId, pageId, CropQuad.Full, maxSidePx = 1000).getOrThrow()
+
+            assertEquals(300, image.width)
+            assertEquals(200, image.height)
+        }
+
+    @Test
+    fun `el filtro de color realzado conserva el tono rojo sobre fondo blanco`() =
+        runTest {
+            saveRedTopLeftQuadrant(width = 400, height = 200)
+
+            val decoded =
+                renderer
+                    .page(
+                        documentId,
+                        Page(pageId, 0, filter = PageFilter.EnhancedColor),
+                        maxSidePx = 400,
+                    ).getOrThrow()
+                    .decode()
+
+            assertTrue(decoded.getPixel(QUADRANT_SAMPLE, QUADRANT_SAMPLE).isRed())
+            assertTrue(decoded.getPixel(decoded.width - QUADRANT_SAMPLE, decoded.height - QUADRANT_SAMPLE).isWhite())
+        }
+
+    @Test
     fun `si falta la foto original de la página lo informa como ilegible`() =
         runTest {
             val result = renderer.page(documentId, Page(PageId("no-existe"), 0), maxSidePx = 400)
