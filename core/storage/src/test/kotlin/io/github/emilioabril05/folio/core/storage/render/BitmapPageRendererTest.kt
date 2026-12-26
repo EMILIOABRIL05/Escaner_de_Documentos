@@ -210,7 +210,7 @@ class BitmapPageRendererTest {
         }
 
     @Test
-    fun `el filtro de documento deja el papel blanco y la tinta negra`() =
+    fun `el filtro de documento blanquea el papel y conserva los colores de tinta`() =
         runTest {
             saveRedTopLeftQuadrant(width = 400, height = 200)
 
@@ -223,6 +223,7 @@ class BitmapPageRendererTest {
                     ).getOrThrow()
                     .decode()
 
+            assertTrue(decoded.getPixel(QUADRANT_SAMPLE, QUADRANT_SAMPLE).isRed())
             assertTrue(decoded.getPixel(decoded.width - QUADRANT_SAMPLE, decoded.height - QUADRANT_SAMPLE).isWhite())
         }
 

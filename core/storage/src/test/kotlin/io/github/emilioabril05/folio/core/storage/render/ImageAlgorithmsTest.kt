@@ -97,6 +97,51 @@ class ImageAlgorithmsTest {
     }
 
     @Test
+    fun `el filtro documento preserva tintas de color y resaltadores mientras blanquea el papel`() {
+        val width = 120
+        val height = 120
+        val pixels = IntArray(width * height) { YELLOW_PAPER }
+        for (y in 35 until 50) {
+            for (x in 35 until 50) pixels[y * width + x] = BLUE_INK
+        }
+        for (y in 65 until 80) {
+            for (x in 65 until 80) pixels[y * width + x] = HIGHLIGHTER_YELLOW
+        }
+
+        val out = DocumentFilterStrategy.process(pixels, width, height)
+        val paper = out[CORNER_Y * width + CORNER_X]
+        val blue = out[42 * width + 42]
+        val yellow = out[72 * width + 72]
+
+        val paperR = (paper shr RED_SHIFT) and BYTE_MASK
+        val paperG = (paper shr GREEN_SHIFT) and BYTE_MASK
+        val paperB = paper and BYTE_MASK
+        assertTrue(
+            "papel blanqueado: R=$paperR G=$paperG B=$paperB",
+            paperR >= WHITE_THRESHOLD && paperB >= WHITE_THRESHOLD,
+        )
+
+        val blueR = (blue shr RED_SHIFT) and BYTE_MASK
+        val blueB = blue and BYTE_MASK
+        assertTrue("tinta azul preservada: R=$blueR B=$blueB", blueB > blueR + BLUE_DOMINANCE)
+
+        val yellowR = (yellow shr RED_SHIFT) and BYTE_MASK
+        val yellowB = yellow and BYTE_MASK
+        assertTrue("resaltador amarillo preservado: R=$yellowR B=$yellowB", yellowR > yellowB + HIGHLIGHTER_DOMINANCE)
+    }
+
+    @Test
+    fun `el filtro documento no blanquea escenas fotográficas oscuras`() {
+        val width = 60
+        val height = 60
+        val darkScene = IntArray(width * height) { DARK_SCENE_PIXEL }
+
+        val out = DocumentFilterStrategy.process(darkScene, width, height)
+
+        assertEquals(DARK_SCENE_PIXEL, out[width * (height / 2) + width / 2])
+    }
+
+    @Test
     fun `el filtro color blanquea papel amarillento manteniendo tinta azul`() {
         val width = 80
         val height = 80
@@ -153,7 +198,10 @@ class ImageAlgorithmsTest {
         const val ALPHA_OPAQUE = 0xFF000000.toInt()
         const val YELLOW_PAPER = 0xFFE6DCA8.toInt()
         const val BLUE_INK = 0xFF1D4ED8.toInt()
+        const val HIGHLIGHTER_YELLOW = 0xFFFFEE58.toInt()
+        const val DARK_SCENE_PIXEL = 0xFF324152.toInt()
         const val PAPER_BALANCE_TOLERANCE = 20
         const val BLUE_DOMINANCE = 80
+        const val HIGHLIGHTER_DOMINANCE = 60
     }
 }
