@@ -44,7 +44,7 @@ internal fun PageEntity.toPage() =
     )
 
 // Un nombre de filtro desconocido se trata como el filtro por defecto.
-private fun String.toPageFilter() = PageFilter.entries.firstOrNull { it.name == this } ?: PageFilter.Document
+private fun String.toPageFilter() = PageFilter.entries.firstOrNull { it.name == this } ?: PageFilter.Original
 
 // Un valor guardado que no sea múltiplo de 90° se trata como sin giro.
 private fun Int.toRotation() = Rotation.entries.firstOrNull { it.degrees == this } ?: Rotation.None

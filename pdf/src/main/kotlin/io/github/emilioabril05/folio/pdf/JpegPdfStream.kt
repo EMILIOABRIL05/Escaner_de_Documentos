@@ -1,21 +1,25 @@
 package io.github.emilioabril05.folio.pdf
 
 import java.io.OutputStream
+import java.util.Locale
 
-private const val POINTS_PER_INCH = 72f
+private const val A4_LONG_SIDE_PT = 841.89f
 private const val FIRST_PAGE_OBJECT = 3
 private const val OBJECTS_PER_PAGE = 3
 private const val XREF_OFFSET_DIGITS = 10
 private const val GRAY_COMPONENTS = 1
 private const val COLOR_COMPONENTS = 3
+private const val APP_NAME = "APUNT"
 
 /**
- * Escribe un PDF 1.4 cuyas páginas son imágenes JPEG incrustadas tal cual (`DCTDecode`), sin volver a
- * comprimirlas. Así el peso del PDF es casi el de los JPEG, algo que `PdfDocument` de Android no permite.
+ * Escribe un PDF 1.4 válido según ISO 32000 cuyas páginas son imágenes JPEG incrustadas tal cual
+ * (`DCTDecode`), sin recomprimirlas. Normaliza las dimensiones físicas a escala estándar A4 (conservando
+ * la relación de aspecto), activa interpolación para zoom nítido e incluye metadatos básicos.
  */
 internal class JpegPdfStream(
     output: OutputStream,
     private val pageCount: Int,
+    private val title: String = APP_NAME,
 ) {
     private val out = CountingOutputStream(output)
     private val offsets = mutableMapOf<Int, Long>()
@@ -28,7 +32,12 @@ internal class JpegPdfStream(
         writeObject(2, "<< /Type /Pages /Kids [ $kids ] /Count $pageCount >>")
     }
 
-    /** Agrega la siguiente página: una imagen JPEG de [width] × [height] píxeles a [dpi] puntos por pulgada. */
+    /**
+     * Agrega la siguiente página: una imagen JPEG de [width] × [height] píxeles escalada a hoja A4
+     * (lado mayor de 841,89 pt) respetando la proporción original. El parámetro [dpi] se conserva
+     * para compatibilidad con la firma del escritor.
+     */
+    @Suppress("UnusedParameter")
     fun addPage(
         jpeg: ByteArray,
         width: Int,
@@ -36,14 +45,15 @@ internal class JpegPdfStream(
         dpi: Int,
     ) {
         val index = nextPage++
-        val pointsWidth = width * POINTS_PER_INCH / dpi
-        val pointsHeight = height * POINTS_PER_INCH / dpi
-        val content = "q $pointsWidth 0 0 $pointsHeight 0 0 cm /Im0 Do Q".toByteArray(Charsets.ISO_8859_1)
+        val (pointsWidth, pointsHeight) = normalizedPageSize(width, height)
+        val wStr = formatPt(pointsWidth)
+        val hStr = formatPt(pointsHeight)
+        val content = "q $wStr 0 0 $hStr 0 0 cm /Im0 Do Q".toByteArray(Charsets.ISO_8859_1)
         val colorSpace = if (jpegComponents(jpeg) == GRAY_COMPONENTS) "/DeviceGray" else "/DeviceRGB"
 
         writeObject(
             pageObject(index),
-            "<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 $pointsWidth $pointsHeight ] " +
+            "<< /Type /Page /Parent 2 0 R /MediaBox [ 0 0 $wStr $hStr ] " +
                 "/Resources << /XObject << /Im0 ${imageObject(index)} 0 R >> >> " +
                 "/Contents ${contentObject(index)} 0 R >>",
         )
@@ -51,15 +61,16 @@ internal class JpegPdfStream(
         writeStream(
             imageObject(index),
             "<< /Type /XObject /Subtype /Image /Width $width /Height $height /ColorSpace $colorSpace " +
-                "/BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.size} >>",
+                "/BitsPerComponent 8 /Interpolate true /Filter /DCTDecode /Length ${jpeg.size} >>",
             jpeg,
         )
     }
 
-    /** Cierra el PDF con su tabla de referencias. */
+    /** Cierra el PDF con sus metadatos y su tabla de referencias cruzadas (`xref`). */
     fun finish() {
         val infoObject = FIRST_PAGE_OBJECT + pageCount * OBJECTS_PER_PAGE
-        writeObject(infoObject, "<< /Producer (APUNT) >>")
+        val escapedTitle = escapePdfString(title)
+        writeObject(infoObject, "<< /Title ($escapedTitle) /Creator ($APP_NAME) /Producer ($APP_NAME) >>")
         val xrefStart = out.count
         val size = infoObject + 1
         val xref = StringBuilder("xref\n0 $size\n0000000000 65535 f \n")
@@ -97,6 +108,36 @@ internal class JpegPdfStream(
     }
 }
 
+/** Normaliza las dimensiones físicas a escala A4 (lado mayor = 841,89 pt) manteniendo el aspecto. */
+internal fun normalizedPageSize(
+    width: Int,
+    height: Int,
+): Pair<Float, Float> {
+    if (width <= 0 || height <= 0) return A4_LONG_SIDE_PT to A4_LONG_SIDE_PT
+    return if (width >= height) {
+        A4_LONG_SIDE_PT to (A4_LONG_SIDE_PT * height / width)
+    } else {
+        (A4_LONG_SIDE_PT * width / height) to A4_LONG_SIDE_PT
+    }
+}
+
+private fun formatPt(points: Float): String = String.format(Locale.US, "%.2f", points)
+
+private fun escapePdfString(value: String): String =
+    buildString {
+        for (ch in value) {
+            when (ch) {
+                '\\' -> append("\\\\")
+                '(' -> append("\\(")
+                ')' -> append("\\)")
+                '\r', '\n' -> append(' ')
+                else -> if (ch.code in PRINTABLE_ASCII_START..PRINTABLE_ASCII_END) append(ch)
+            }
+        }
+    }.ifEmpty { APP_NAME }
+
+private const val PRINTABLE_ASCII_START = 32
+private const val PRINTABLE_ASCII_END = 126
 private const val MARKER_PREFIX = 0xFF
 private const val START_OF_IMAGE_LENGTH = 2
 private const val SEGMENT_HEADER = 4

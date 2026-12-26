@@ -1,5 +1,5 @@
 # Se construye sobre la configuración por defecto de detekt.
-# Umbrales de CLAUDE.md §4: complejidad ≤ 15, función ≤ 60 líneas, clase ≤ 600 líneas, ≤ 6 parámetros.
+# Umbrales de docs/ENGINEERING_STANDARDS.md §4: complejidad ≤ 15, función ≤ 60 líneas, clase ≤ 600 líneas, ≤ 6 parámetros.
 
 complexity:
   CyclomaticComplexMethod:

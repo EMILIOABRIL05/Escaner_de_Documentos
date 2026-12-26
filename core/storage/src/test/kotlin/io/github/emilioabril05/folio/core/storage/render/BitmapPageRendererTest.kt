@@ -210,7 +210,7 @@ class BitmapPageRendererTest {
         }
 
     @Test
-    fun `el filtro de documento deja el papel blanco y la tinta negra`() =
+    fun `el filtro de documento blanquea el papel y conserva los colores de tinta`() =
         runTest {
             saveRedTopLeftQuadrant(width = 400, height = 200)
 
@@ -223,6 +223,7 @@ class BitmapPageRendererTest {
                     ).getOrThrow()
                     .decode()
 
+            assertTrue(decoded.getPixel(QUADRANT_SAMPLE, QUADRANT_SAMPLE).isRed())
             assertTrue(decoded.getPixel(decoded.width - QUADRANT_SAMPLE, decoded.height - QUADRANT_SAMPLE).isWhite())
         }
 
@@ -259,6 +260,35 @@ class BitmapPageRendererTest {
 
             val decoded = image.decode()
             assertTrue(decoded.getPixel(decoded.width / 2, decoded.height / 2).isBlue())
+        }
+
+    @Test
+    fun `no reescala hacia arriba cuando la foto original es menor que el máximo pedido`() =
+        runTest {
+            saveOriginal(width = 300, height = 200)
+
+            val image = renderer.corrected(documentId, pageId, CropQuad.Full, maxSidePx = 1000).getOrThrow()
+
+            assertEquals(300, image.width)
+            assertEquals(200, image.height)
+        }
+
+    @Test
+    fun `el filtro de color realzado conserva el tono rojo sobre fondo blanco`() =
+        runTest {
+            saveRedTopLeftQuadrant(width = 400, height = 200)
+
+            val decoded =
+                renderer
+                    .page(
+                        documentId,
+                        Page(pageId, 0, filter = PageFilter.EnhancedColor),
+                        maxSidePx = 400,
+                    ).getOrThrow()
+                    .decode()
+
+            assertTrue(decoded.getPixel(QUADRANT_SAMPLE, QUADRANT_SAMPLE).isRed())
+            assertTrue(decoded.getPixel(decoded.width - QUADRANT_SAMPLE, decoded.height - QUADRANT_SAMPLE).isWhite())
         }
 
     @Test

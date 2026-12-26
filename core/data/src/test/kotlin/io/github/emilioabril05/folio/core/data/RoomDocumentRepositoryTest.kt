@@ -188,7 +188,7 @@ class RoomDocumentRepositoryTest {
             val pages = repository.observeDocument(DocumentId("doc-1")).first()?.pages
             assertTrue(result.isSuccess)
             assertEquals(
-                listOf(PageFilter.Grayscale, PageFilter.Document, PageFilter.Grayscale),
+                listOf(PageFilter.Grayscale, PageFilter.Original, PageFilter.Grayscale),
                 pages?.map { it.filter },
             )
         }

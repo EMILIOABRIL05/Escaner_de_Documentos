@@ -1,10 +1,10 @@
-# Folio — Plan del proyecto
+# APUNT — Plan del proyecto
 
-Oct 6, 2026 · @Emilio
+Oct 6, 2026 (actualizado Dic 25, 2026) · @Emilio · [English summary](en/PROJECT_PLAN.md)
 
 ## 1. Resumen ejecutivo
 
-Folio (nombre provisional) es una app Android nativa en Kotlin y Jetpack Compose, gratuita, sin publicidad y sin cuenta obligatoria, que convierte fotos de documentos en un PDF listo para compartir en 3 toques y menos de 30 segundos para 5 páginas.
+**APUNT** (anteriormente *Folio*, nombre provisional) es una app Android nativa en Kotlin y Jetpack Compose, gratuita, sin publicidad y sin cuenta obligatoria, que convierte fotos de documentos en un PDF listo para compartir en 3 toques y menos de 30 segundos para 5 páginas. **Tanto su desarrollo como su hoja de ruta de producto están impulsados por Inteligencia Artificial local (on-device)**, bajo estándares internacionales y puertas de calidad automatizadas ([docs/ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md)).
 
 **Problema.** Las apps de escaneo populares interrumpen cada captura con anuncios, ponen marcas de agua, empujan suscripciones y piden registrarse. Un estudiante al que el docente le pide "escanéelo y envíelo" solo quiere fotos → PDF → WhatsApp.
 

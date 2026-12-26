@@ -6,6 +6,23 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Mejorado
+
+- **Filtro `Original` por defecto:** al escanear o importar páginas nuevas se respeta el resultado en color sin aplicar escala de grises automática ni reprocesar lo que ML Kit ya entregó limpio.
+- **Filtros de imagen estilo CamScanner (`Document`, `Grayscale`, `EnhancedColor`):** nuevo motor lineal $O(W \cdot H)$ con envolvente morfológica superior (deque monotónica), desenfoque gaussiano aproximado recursivo, estiramiento de niveles por histograma y curva `smoothstep`. El filtro **`Documento`** (*Magic Color*) ahora **conserva los colores** de bolígrafos, sellos y resaltadores, blanquea selectivamente solo el papel neutro (sensible al croma) y detecta automáticamente fotos oscuras u hojas ya limpias para no arruinarlas.
+- **Exportación PDF normalizada a A4 (ISO 32000):** todas las páginas conservan tamaño físico A4 consistente respetando su relación de aspecto, añaden `/Interpolate true` para zoom nítido y metadatos `/Title`, `/Creator` y `/Producer`.
+- **Orientación EXIF y nitidez nativa:** corrige automáticamente la orientación de fotos importadas y evita el reescalado borroso hacia arriba.
+- **Calidad de perfiles ajustada:** Ligero (150 ppp, JPEG 70), Equilibrado (200 ppp, JPEG 82), Alta (300 ppp, JPEG 92).
+- **Nuevo ícono e identidad visual** de APUNT sobre fondo obsidiana (`#0D1014`).
+- **Accesibilidad (TalkBack):** `FolioPrimaryButton` ahora anuncia su estado de carga (`Procesando…` / `Processing…`).
+
+### Documentación y gobernanza
+
+- Documentación principal bilingüe (`README.md` y `README.en.md`), estándares de ingeniería (`docs/ENGINEERING_STANDARDS.md` ES/EN), resumen de plan en inglés (`docs/en/PROJECT_PLAN.md`), ADR-005 (ES/EN con análisis formal Kotlin vs Rust/JNI).
+- Entregables HCI completos: plan de diseño (`docs/diseno/plan-diseno-hci-apunt.md`) y auditoría del MVP (`docs/diseno/auditoria-hci-mvp.md`).
+- Plantillas bilingües de issues y Pull Requests en `.github/`, `CONTRIBUTING.md` y `SECURITY.md`.
+- `.gitignore` reforzado para prevenir fugas de credenciales, APKs, archivos locales y borradores de agentes.
+
 ## [1.0.0] - 2026-10-13
 
 ### Añadido

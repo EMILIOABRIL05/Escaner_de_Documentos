@@ -33,16 +33,16 @@ enum class Rotation(
 
 /** Filtro de una página (plan §7.1, paso 5). Se aplica al dibujar; la foto original no cambia. */
 enum class PageFilter {
-    /** La foto tal cual. */
+    /** La foto o resultado del escáner tal cual. Es el filtro por defecto. */
     Original,
 
-    /** Blanco y negro adaptativo: fondo blanco y texto negro, sin sombras. Es el filtro por defecto. */
+    /** Realce tipo documento a color (estilo CamScanner Magic Color): papel blanco, sin sombras y tintas vivas. */
     Document,
 
     /** Escala de grises con contraste realzado. */
     Grayscale,
 
-    /** Color con más saturación y contraste. */
+    /** Color natural con balance de blancos y más saturación. */
     EnhancedColor,
 }
 
@@ -52,7 +52,7 @@ data class Page(
     val position: Int,
     val crop: CropQuad = CropQuad.Full,
     val rotation: Rotation = Rotation.None,
-    val filter: PageFilter = PageFilter.Document,
+    val filter: PageFilter = PageFilter.Original,
 )
 
 /** Una pila de hojas escaneadas, en orden. */

@@ -1,8 +1,11 @@
 package io.github.emilioabril05.folio.core.designsystem.component
 
+import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -14,7 +17,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.emilioabril05.folio.core.designsystem.R
 import io.github.emilioabril05.folio.core.designsystem.theme.FolioTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -83,6 +88,16 @@ class FolioPrimaryButtonTest {
         composeRule.onNode(hasClickAction()).performClick()
 
         assertEquals(0, clicks)
+    }
+
+    @Test
+    fun `el botón cargando anuncia su estado a TalkBack`() {
+        val expected = ApplicationProvider.getApplicationContext<Context>().getString(R.string.button_loading)
+        setButton(loading = true)
+
+        composeRule
+            .onNode(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, expected))
+            .assertExists()
     }
 
     @Test

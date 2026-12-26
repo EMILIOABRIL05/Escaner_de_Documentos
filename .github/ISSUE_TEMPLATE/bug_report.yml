@@ -1,0 +1,60 @@
+name: Reporte de error / Bug Report
+description: Reporta un fallo en la app, filtros, exportación PDF o accesibilidad / Report a bug in the app, filters, PDF export, or accessibility
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar un problema / Thanks for reporting an issue.
+        **Por favor, no adjuntes documentos personales con datos sensibles / Please do not attach sensitive personal documents.**
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción / Description
+      description: ¿Qué ocurrió? / What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir / Steps to reproduce
+      placeholder: |
+        1. Abrir APUNT / Open APUNT
+        2. Escanear o importar imagen / Scan or import an image
+        3. Aplicar filtro Documento / Apply Document filter
+        4. Exportar PDF / Export PDF
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado / Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Dispositivo y versión de Android / Device & Android version
+      placeholder: "Ej.: Xiaomi Redmi Note 12 · Android 14"
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: Versión o commit de APUNT / APUNT version or commit
+      placeholder: "Ej.: 1.0.0 / develop"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área afectada / Affected area
+      options:
+        - Captura / Capture (ML Kit o cámara)
+        - Recorte y revisión / Crop & Review
+        - Filtros de imagen / Image Filters
+        - Exportación PDF / PDF Export
+        - Biblioteca y papelera / Library & Trash
+        - Accesibilidad (TalkBack / contraste / fuente)
+        - Otro / Other
+    validations:
+      required: true
