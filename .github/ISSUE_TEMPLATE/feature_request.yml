@@ -1,0 +1,35 @@
+name: Propuesta de mejora / Feature Request
+description: Sugiere una nueva función, optimización o mejora de usabilidad / Suggest a new feature, optimization, or UX improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema o necesidad / Problem or need
+      description: ¿Qué tarea intentas resolver? / What user task are you trying to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta / Proposed solution
+      description: Describe cómo imaginas la solución (sin anuncios ni cuentas). / Describe your idea (ad-free, account-free).
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Categoría / Category
+      options:
+        - Inteligencia Artificial local (OCR, detección, resumen)
+        - Filtros y calidad de PDF / Filters & PDF quality
+        - Usabilidad y accesibilidad (HCI / WCAG)
+        - Rendimiento / Performance
+        - Documentación / Documentation
+        - Otro / Other
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto adicional / Additional context
+      description: Referencias, bocetos o métricas deseadas.
