@@ -12,9 +12,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import io.github.emilioabril05.folio.core.designsystem.R
 import io.github.emilioabril05.folio.core.designsystem.theme.FolioSpacing
 
 private val MinHeight = 56.dp
@@ -36,6 +39,7 @@ fun FolioPrimaryButton(
     loading: Boolean = false,
 ) {
     val description = listOfNotNull(text, supportingText).joinToString(separator = ", ")
+    val loadingState = stringResource(R.string.button_loading)
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
@@ -45,7 +49,10 @@ fun FolioPrimaryButton(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = MinHeight)
-                .semantics { contentDescription = description },
+                .semantics {
+                    contentDescription = description
+                    if (loading) stateDescription = loadingState
+                },
     ) {
         if (loading) {
             CircularProgressIndicator(
