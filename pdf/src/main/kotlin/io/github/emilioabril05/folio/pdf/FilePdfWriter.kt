@@ -21,6 +21,7 @@ import javax.inject.Inject
 
 private const val EXPORTS_DIR = "exports"
 private const val FILE_PROVIDER_SUFFIX = ".files"
+private const val PDF_EXTENSION = ".pdf"
 private val NO_SPACE = Regex("ENOSPC|No space left", RegexOption.IGNORE_CASE)
 
 /**
@@ -44,9 +45,15 @@ class FilePdfWriter
                 folder.deleteRecursively()
                 folder.mkdirs()
                 val file = File(folder, fileName)
+                val title =
+                    fileName
+                        .removeSuffix(PDF_EXTENSION)
+                        .replace('-', ' ')
+                        .trim()
+                        .ifEmpty { "APUNT" }
                 try {
                     file.outputStream().buffered().use { output ->
-                        val pdf = JpegPdfStream(output, pageCount)
+                        val pdf = JpegPdfStream(output, pageCount, title)
                         for (index in 0 until pageCount) {
                             val page = renderPage(index).getOrThrow()
                             pdf.addPage(page.bytes, page.width, page.height, dpi)

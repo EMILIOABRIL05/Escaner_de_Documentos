@@ -10,4 +10,7 @@ android {
 dependencies {
     implementation(projects.core.domain)
     implementation(libs.androidx.core.ktx)
+
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
