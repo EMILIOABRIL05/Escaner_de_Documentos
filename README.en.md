@@ -77,6 +77,7 @@ To eliminate jagged edges, uneven shadows, hollow bold letters, and inconsistent
 - **`SeparableMaxEnvelope` — $O(W \cdot H)$:** fixed-capacity monotonic decreasing deque (Van Herk / Lemire) backed by `IntArray` to estimate paper brightness even across bold headers and dark tables.
 - **`SeparableBoxBlur` — recursive $O(W \cdot H)$:** 3 recursive sliding-window passes (explicit base case `passes <= 0`) approximating a Gaussian blur in radius-independent linear time.
 - **`HistogramLevels` — $O(W \cdot H)$:** 256-bucket histogram computing auto-levels percentiles for *Grayscale*.
+- **`Original` default & color-preserving `Document` (CamScanner *Magic Color* style):** keeps ML Kit's clean output untouched instead of forcing grayscale; choosing `Document` selectively whitens neutral paper (chroma-aware), deepens pencil/ink preserving hue, and auto-detects dark photos or already-clean sheets.
 - **`UnsharpMask` + cubic `smoothstep`:** continuous antialiased ink↔paper transition removing JPEG *mosquito ringing*.
 - **EXIF orientation + anti-upscaling:** respects camera/gallery EXIF orientation tags and prevents blurry upscaling of small images.
 - **A4-normalized PDF (ISO 32000):** `841.89 pt` long side, `/Interpolate true`, `/Title`, `/Creator (APUNT)`, `/Producer (APUNT)` metadata, and verified byte-accurate `xref` offsets.

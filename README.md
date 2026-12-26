@@ -77,6 +77,7 @@ Para resolver bordes dentados, sombras oscuras, letras huecas y PDFs de tamaño 
 - **`SeparableMaxEnvelope` — $O(W \cdot H)$:** cola monotónica decreciente (algoritmo Van Herk / Lemire) sobre `IntArray` de capacidad fija para estimar el brillo real del papel sin que encabezados gruesos oscurezcan el fondo.
 - **`SeparableBoxBlur` — $O(W \cdot H)$ recursivo:** 3 pasadas recursivas de ventana deslizante (caso base explícito `passes <= 0`) que aproximan un desenfoque gaussiano en tiempo independiente del radio.
 - **`HistogramLevels` — $O(W \cdot H)$:** histograma de 256 cubetas para estiramiento automático de niveles en *Grises*.
+- **`Original` por defecto y `Documento` a color (estilo CamScanner *Magic Color*):** respeta los escaneos limpios de ML Kit sin pasarlos a grises; al elegir `Documento`, blanquea solo el papel neutro (sensible al croma), profundiza tinta/lápiz preservando el tono y detecta automáticamente fotos oscuras u hojas ya limpias.
 - **`UnsharpMask` + curva cúbica `smoothstep`:** transiciones suaves y antialiasadas tinta↔papel que eliminan *mosquito ringing* en JPEG.
 - **Orientación EXIF + anti-upscaling:** respeta la rotación de fotos importadas y evita inflar imágenes de menor resolución.
 - **PDF normalizado a A4 (ISO 32000):** lado mayor `841.89 pt`, `/Interpolate true`, metadatos `/Title`, `/Creator (APUNT)`, `/Producer (APUNT)` y tabla `xref` exacta.

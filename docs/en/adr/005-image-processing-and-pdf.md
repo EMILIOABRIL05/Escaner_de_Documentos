@@ -31,7 +31,17 @@ Every filter runs in linear $O(W \cdot H)$ time with zero per-pixel heap allocat
 | `SeparableBoxBlur` | **Bounded recursion** (`applyBlurPasses(remaining)`) with base case `remaining <= 0` and sliding window | $O(W \cdot H)$ radius-independent | 3 recursive passes approximate a Gaussian blur (Central Limit Theorem) |
 | `HistogramLevels` | **256-bucket histogram** (`IntArray(256)`) | $O(W \cdot H)$ | Computes 1% and 98.5% percentiles for auto-levels in `Grayscale` |
 | `UnsharpMask` | Gentle detail boost `original + α * (original - blur)` | $O(W \cdot H)$ | Keeps fine ink/pencil strokes crisp at 150–200 DPI |
-| `smoothstep` | Cubic Hermite curve $t^2(3 - 2t)$ | $O(1)$ per pixel | Continuous antialiased ink↔paper transition; removes hollow letters and JPEG ringing |
+| `smoothstep` | Cubic Hermite curve $t^2(3 - 2t)$ | $O(1)$ per pixel | Chroma-aware selective paper whitening & antialiased transitions without JPEG ringing |
+
+### 2.1 `Original` Default & Color-Preserving `Document` Filter (CamScanner *Magic Color* style)
+
+- **Default on capture:** `PageFilter.Original` preserves ML Kit's already-clean color scan without forcing grayscale or double-processing.
+- **`Document` filter (`DocumentFilterStrategy`):** preserves ink, stamps, and highlighter colors instead of turning pages gray:
+  1. **Smart content classification:** inspects luminance envelope median & bright/clean ratios to avoid bleaching dark photos or over-processing already-clean ML Kit pages.
+  2. **Per-channel illumination normalization (R, G, B):** removes shadows and yellow/gray casts while keeping real ink colors intact.
+  3. **Hue-preserving ink darkening (`L^gamma`):** deepens pencil and fine text while keeping blue/red pens vibrant.
+  4. **Chroma-aware selective paper whitening:** whitens only bright **neutral** pixels (paper/faint grid), leaving highlighters and pastel inks untouched.
+  5. **Moderate saturation boost + gentle `UnsharpMask`.**
 
 ### 3. EXIF Orientation & Anti-Upscaling
 

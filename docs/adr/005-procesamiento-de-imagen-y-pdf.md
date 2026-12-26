@@ -31,7 +31,17 @@ Todos los filtros operan en tiempo lineal $O(W \cdot H)$ evitando asignaciones d
 | `SeparableBoxBlur` | **Recursividad acotada** (`applyBlurPasses(remaining)`) con caso base `remaining <= 0` y ventana deslizante separable | $O(W \cdot H)$ independiente del radio | 3 pasadas recursivas aproximan un filtro gaussiano (Teorema del Límite Central) |
 | `HistogramLevels` | **Histograma de 256 cubetas** (`IntArray(256)`) | $O(W \cdot H)$ | Calcula percentiles 1 % y 98,5 % para auto-niveles en `Grayscale` sin quemar detalles |
 | `UnsharpMask` | Realce suave `original + α * (original - blur)` | $O(W \cdot H)$ | Mantiene trazos finos legibles a 150–200 ppp |
-| `smoothstep` | Interpolación cúbica de Hermite $t^2(3 - 2t)$ | $O(1)$ por píxel | Transición tinta↔papel continua y antialiasada; elimina huecos y *ringing* JPEG |
+| `smoothstep` | Interpolación cúbica de Hermite $t^2(3 - 2t)$ | $O(1)$ por píxel | Blanqueo selectivo sensible al croma y transiciones antialiasadas sin *ringing* JPEG |
+
+### 2.1 Filtro por defecto `Original` y filtro `Documento` a color (estilo CamScanner *Magic Color*)
+
+- **Por defecto al escanear:** `PageFilter.Original`. Así se respeta íntegramente lo que ML Kit Document Scanner ya entrega recortado y limpio, sin imponer escala de grises ni reprocesar doble.
+- **Filtro `Documento` (`DocumentFilterStrategy`):** replica el comportamiento clave de *Magic Color* en lugar de convertir a grises:
+  1. **Clasificación automática de escena:** estima mediana y fracción brillante/limpia sobre la envolvente de luminancia para no blanquear fotografías oscuras ni sobre-procesar hojas ya limpias por ML Kit.
+  2. **Normalización por canal (R, G, B):** quita sombras y tintes amarillos/grises del papel manteniendo colores reales.
+  3. **Ganancia de tinta que preserva el tono (`L^gamma`):** oscurece trazos de lápiz y texto fino preservando el matiz de bolígrafos azules, rojos y sellos.
+  4. **Blanqueo selectivo sensible al croma:** eleva a blanco puro únicamente píxeles claros y **neutros** (papel/cuadrícula tenue), dejando intactos resaltadores y tintas pastel.
+  5. **Realce moderado de saturación + `UnsharpMask` suave.**
 
 ### 3. Corrección EXIF y anti-upscaling
 

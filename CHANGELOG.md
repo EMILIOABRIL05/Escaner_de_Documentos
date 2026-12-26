@@ -8,7 +8,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Mejorado
 
-- **Filtros de imagen de calidad profesional (`Document`, `Grayscale`, `EnhancedColor`):** nuevo motor lineal $O(W \cdot H)$ con envolvente morfológica superior (deque monotónica), desenfoque gaussiano aproximado recursivo, estiramiento de niveles por histograma, realce suave de nitidez y curva `smoothstep`. Elimina sombras, letras huecas y artefactos JPEG.
+- **Filtro `Original` por defecto:** al escanear o importar páginas nuevas se respeta el resultado en color sin aplicar escala de grises automática ni reprocesar lo que ML Kit ya entregó limpio.
+- **Filtros de imagen estilo CamScanner (`Document`, `Grayscale`, `EnhancedColor`):** nuevo motor lineal $O(W \cdot H)$ con envolvente morfológica superior (deque monotónica), desenfoque gaussiano aproximado recursivo, estiramiento de niveles por histograma y curva `smoothstep`. El filtro **`Documento`** (*Magic Color*) ahora **conserva los colores** de bolígrafos, sellos y resaltadores, blanquea selectivamente solo el papel neutro (sensible al croma) y detecta automáticamente fotos oscuras u hojas ya limpias para no arruinarlas.
 - **Exportación PDF normalizada a A4 (ISO 32000):** todas las páginas conservan tamaño físico A4 consistente respetando su relación de aspecto, añaden `/Interpolate true` para zoom nítido y metadatos `/Title`, `/Creator` y `/Producer`.
 - **Orientación EXIF y nitidez nativa:** corrige automáticamente la orientación de fotos importadas y evita el reescalado borroso hacia arriba.
 - **Calidad de perfiles ajustada:** Ligero (150 ppp, JPEG 70), Equilibrado (200 ppp, JPEG 82), Alta (300 ppp, JPEG 92).
